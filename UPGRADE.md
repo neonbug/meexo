@@ -83,7 +83,7 @@ The old Google Analytics doesn't work anymore, so the site now uses Google Analy
 
 ## 7. Admin lists
 
-Admin lists can now be searched, filtered, sorted and split into pages. Existing packages work without changes, but note that:
+Admin lists can now be filtered, sorted and split into pages. Existing packages work without changes, but note that:
 
 * Lists show the newest items (by ID) first, 25 per page. Before, they were in the order returned by `getForAdminList()`. You can change this for each package in its config:
 
