@@ -2,11 +2,12 @@
 
 ## 1. Requirements ##
 
-* PHP >= 7.2.5
+* PHP >= 8.3
 * OpenSSL PHP Extension
 * Mbstring PHP Extension
 * Tokenizer PHP Extension
 * Intl PHP extension
+* GD PHP extension
 
 ## 2. Download ##
 
@@ -49,7 +50,7 @@
 
 * Open `config/app.php` file and add packages to `$package_providers` array. E.g. for News package add `'Neonbug\News\Providers\ServiceProvider'`.
 
-* Add packages to `composer.json` file (e.g. for News package add `"neonbug/meexo-news": "^1.0"` to `require`). See `https://packagist.org/packages/neonbug/` for a list of all Neonbug packages. 
+* Add packages to `composer.json` file (e.g. for News package add `"neonbug/meexo-news": "^2.0"` to `require`). See `https://packagist.org/packages/neonbug/` for a list of all Neonbug packages. 
 
 * **Issue `composer update` command in your terminal to install newly added packages.**
 
@@ -103,6 +104,18 @@ Visit `http://yoursite/admin` and enter `admin` as username and `admin` again as
 You can start by customizing the News package views. Since you can not modify any files in `vendor/neonbug` directory, `migrate` command copies those files into your app.
 
 E.g. you can find News views in `resources/views/vendor/news/` directory.
+
+### 8.1. Running tests
+
+The template comes with smoke tests for the site and installed Neonbug packages. They need a separate database, since **they delete everything in it on each run**. By default it's a PostgreSQL database named `meexo_test`. Host, port, username and password are read from the `.env` file.
+
+To run the tests, issue this command in your terminal:
+
+```
+vendor/bin/phpunit
+```
+
+To use another database, change `DB_DATABASE` in `phpunit.xml` file. **Never set it to a database you want to keep.**
 
 ## 9. Extending Meexo packages
 

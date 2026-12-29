@@ -1,0 +1,79 @@
+# Upgrading a site from 1.x to 2.x #
+
+Version 2 of the Meexo template and Neonbug packages runs on Laravel 13 and needs PHP 8.3 or newer. Version 1 runs on Laravel 7.
+
+A site is a copy of the template, so you need to make these changes in the site itself. The template's `Upgrade to Laravel ...` commits show each of them, one Laravel version at a time.
+
+**Back up the database and `public/uploads` directory first.**
+
+## 1. composer.json
+
+* Copy `require`, `require-dev` and `autoload` changes from the template's `composer.json`. `fideloper/proxy`, `fruitcake/laravel-cors`, `facade/ignition` and `fzaninotto/faker` are no longer used.
+
+* Set all `neonbug/*` packages to `^2.0`.
+
+## 2. Files to change
+
+* `app/Http/Kernel.php`:
+	* use `\Illuminate\Http\Middleware\HandleCors` instead of `\Fruitcake\Cors\HandleCors`
+	* use `PreventRequestsDuringMaintenance` instead of `CheckForMaintenanceMode`, and rename the class in `app/Http/Middleware` as well
+	* rename `$routeMiddleware` to `$middlewareAliases`
+
+* `app/Http/Middleware/TrustProxies.php`: copy it from the template, but keep your `$proxies`.
+
+* `app/Providers/RouteServiceProvider.php`: call `parent::register()` in `register()`. Without it, all pages return 404.
+
+* `config/app.php`:
+	* replace `Neonbug\Common\Mail\MailServiceProvider` with `Illuminate\Mail\MailServiceProvider`
+	* replace `Bkwld\Croppa\ServiceProvider` with `Bkwld\Croppa\CroppaServiceProvider`
+
+* `config/database.php`: rename `schema` to `search_path` in the `pgsql` connection.
+
+* `database/seeds`: rename to `database/seeders` and add `namespace Database\Seeders;` to the classes.
+
+## 3. Images (Croppa)
+
+Croppa now uses filesystem disks instead of directories.
+
+* Add the `uploads` disk from the template to `config/filesystems.php`.
+
+* Copy `config/croppa.php` from the template. If you've changed the old one, move your changes over. `src_dir` and `crops_dir` are now `src_disk` and `crops_disk`, and contain the name of a disk. `jpeg_quality` is now `quality`, and `upscale` is now `upsize`.
+
+Existing images and their crops stay where they are.
+
+## 4. Mail
+
+* The SendGrid mail transport has been removed. Set `MAIL_MAILER` to one of Laravel's mailers, e.g. `smtp`. `MAIL_DRIVER` is not used.
+
+* Laravel now uses Symfony Mailer instead of SwiftMailer, so you need to rewrite any custom mail transports and code that uses `Swift_*` classes.
+
+* `MAIL_ENCRYPTION` is not used anymore. In `config/mail.php`, replace `encryption` with `'scheme' => env('MAIL_SCHEME')`. Leave `MAIL_SCHEME` empty to use TLS from the start on port 465, and STARTTLS on other ports if the server supports it.
+
+* `Mail::failures()` has been removed. Laravel throws an exception if a message can't be sent.
+
+## 5. App packages
+
+* In repositories created by `make:meexo-package`, remove default values from the constructor. Laravel would otherwise pass `null` instead of the dependencies:
+
+	```
+	public function __construct(Language $language, ResourceRepository $resource_repository)
+	```
+
+* If you extend classes from Neonbug packages or Croppa, check that your methods still match. `url` and `url_resize` in `CroppaHelpers` now have a `string` return type.
+
+* For everything else, see Laravel's upgrade guides for versions 8 to 13.
+
+## 6. Finish
+
+Issue these commands in your terminal:
+
+```
+composer update
+php artisan migrate
+php artisan cache:clear
+php artisan view:clear
+```
+
+Clearing the cache is important, since it contains items saved by the old version.
+
+Then check that you can log in, edit and save an item, see images on the site and send a contact form.
