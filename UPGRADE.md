@@ -88,6 +88,8 @@ The old Google Analytics doesn't work anymore, so the site now uses Google Analy
 
 	If an admin controller clears these keys by itself, use `ItemCache::forgetItems($package_name)` and `ItemCache::forgetItem($package_name, $id)`.
 
+* Image and file fields only accept file types listed in `config/neonbug/file_manager.php`. Image fields and galleries don't accept SVG by default. To allow other types in an image or file field, add e.g. `'allowed_extensions' => [ 'jpg', 'png', 'svg' ]` to it in the package's config, both under `add` and `edit`. Files that are already uploaded aren't affected.
+
 * For everything else, see Laravel's upgrade guides for versions 8 to 13.
 
 ## 7. Admin lists
