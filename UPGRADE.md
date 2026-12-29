@@ -14,12 +14,23 @@ A site is a copy of the template, so you need to make these changes in the site 
 
 ## 2. Files to change
 
+The template uses the smaller file layout from Laravel 11, but **sites don't have to**. Packages work with both, so keep the site's files and only make the changes below. If you'd rather move to the new layout, see section 9.
+
 * `app/Http/Kernel.php`:
 	* use `\Illuminate\Http\Middleware\HandleCors` instead of `\Fruitcake\Cors\HandleCors`
 	* use `PreventRequestsDuringMaintenance` instead of `CheckForMaintenanceMode`, and rename the class in `app/Http/Middleware` as well
 	* rename `$routeMiddleware` to `$middlewareAliases`
 
-* `app/Http/Middleware/TrustProxies.php`: copy it from the template, but keep your `$proxies`.
+* `app/Http/Middleware/TrustProxies.php`: extend `Illuminate\Http\Middleware\TrustProxies` instead of `Fideloper\Proxy\TrustProxies`. Keep your `$proxies` and set `$headers` to:
+
+	```
+	protected $headers =
+		Request::HEADER_X_FORWARDED_FOR |
+		Request::HEADER_X_FORWARDED_HOST |
+		Request::HEADER_X_FORWARDED_PORT |
+		Request::HEADER_X_FORWARDED_PROTO |
+		Request::HEADER_X_FORWARDED_AWS_ELB;
+	```
 
 * `app/Providers/RouteServiceProvider.php`: call `parent::register()` in `register()`. Without it, all pages return 404.
 
@@ -151,3 +162,31 @@ Clearing the cache is important, since it contains items saved by the old versio
 Sites made with version 1 started with username `admin` and password `admin`. If the password is still the same, change it.
 
 Then check that you can log in, edit and save an item, see images on the site and send a contact form.
+
+## 9. New file layout (optional)
+
+Do this only after the site already works on version 2.
+
+* Copy `artisan`, `public/index.php`, `bootstrap/app.php`, `bootstrap/providers.php` and `app/Providers/AppServiceProvider.php` from the template.
+
+* Move your changes from the old files:
+
+	| From | To |
+	|---|---|
+	| `$package_providers` and `providers` in `config/app.php` | `bootstrap/providers.php` |
+	| `app/Http/Kernel.php` and `app/Http/Middleware` | `withMiddleware()` in `bootstrap/app.php` |
+	| `$proxies` in `TrustProxies.php` | `$middleware->trustProxies(at: ...)` in `bootstrap/app.php` |
+	| `app/Exceptions/Handler.php` | `withExceptions()` in `bootstrap/app.php` |
+	| scheduled commands in `app/Console/Kernel.php` | `routes/console.php`, with `Schedule::command(...)` |
+	| other providers in `app/Providers` | `AppServiceProvider` |
+	| `routes/api.php` and `routes/channels.php` | `api:` and `channels:` in `withRouting()` in `bootstrap/app.php` |
+
+* In `config/app.php`, remove everything before `return [`, remove `providers` and copy `aliases` from the template. Keep your own aliases.
+
+* In `routes/web.php`, change `[ 'as' => 'home', 'uses' => 'HomeController@index' ]` to `[ HomeController::class, 'index' ]` and add `->name('home')` after `Route::get(...)`, as in the template.
+
+* Keep `routes/web.php` in `AppServiceProvider`. If you move it to `withRouting()`, packages don't get the current language and the site stops working.
+
+* Keep `app/Http/Controllers/Controller.php` as it is. Packages use it, and Laravel's new version is missing methods that they need.
+
+* Delete the files that you've moved, and `config/compile.php`. Then run `composer dump-autoload` and `php artisan optimize:clear`.

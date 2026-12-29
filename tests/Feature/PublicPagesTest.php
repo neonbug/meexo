@@ -49,18 +49,18 @@ class PublicPagesTest extends TestCase {
 	// cached config has to contain Neonbug packages
 	public function testPackagesAreLoadedWhenOptimizing()
 	{
-		$old_argv = $_SERVER['argv']; // config would use a variable named $argv
+		$old_argv = $_SERVER['argv']; // used by bootstrap/providers.php
 		$_SERVER['argv'] = [ 'artisan', 'optimize' ];
 		try
 		{
-			$config = require base_path('config/app.php');
+			$providers = require base_path('bootstrap/providers.php');
 		}
 		finally
 		{
 			$_SERVER['argv'] = $old_argv;
 		}
-		$this->assertContains('Neonbug\Common\Providers\ServiceProvider', $config['providers']);
-		$this->assertContains('Neonbug\Common\Translation\TranslationServiceProvider', $config['providers']);
+		$this->assertContains('Neonbug\Common\Providers\ServiceProvider', $providers);
+		$this->assertContains('Neonbug\Common\Translation\TranslationServiceProvider', $providers);
 	}
 
 	// routes depend on the current language and on slugs
@@ -76,6 +76,20 @@ class PublicPagesTest extends TestCase {
 		{
 			if (file_exists($path)) unlink($path); // would break the site
 		}
+	}
+
+	// translations in the database replace the ones in files
+	public function testTranslationsAreLoadedFromDatabase()
+	{
+		$this->assertInstanceOf(\Neonbug\Common\Translation\DatabaseLoader::class, $this->app->make('translator')->getLoader());
+	}
+
+	// web.php is only loaded once, and before packages
+	public function testSiteRoutesAreFirst()
+	{
+		$names = array_map(function($route) { return $route->getName(); }, $this->app['router']->getRoutes()->getRoutes());
+		$this->assertCount(1, array_keys($names, 'home'));
+		$this->assertLessThan(array_search('admin-login', $names), array_search('home', $names));
 	}
 
 	public function testViewsCanBeCached()

@@ -99,7 +99,7 @@ abstract class TestCase extends \Illuminate\Foundation\Testing\TestCase {
 
 		$app->beforeBootstrapping(RegisterProviders::class, function($app) use ($with_packages) {
 			$config = $app['config'];
-			$providers = $config->get('app.providers');
+			$providers = array_merge($config->get('app.providers'), require $app->getBootstrapProvidersPath());
 
 			foreach (self::installedPackages() as $package)
 			{

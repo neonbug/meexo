@@ -50,7 +50,7 @@
 
 ## 4. Add packages
 
-* Open `config/app.php` file and add packages to `$package_providers` array. E.g. for News package add `'Neonbug\News\Providers\ServiceProvider'`.
+* Open `bootstrap/providers.php` file and add packages to `$package_providers` array. E.g. for News package add `Neonbug\News\Providers\ServiceProvider::class`.
 
 * Add packages to `composer.json` file (e.g. for News package add `"neonbug/meexo-news": "^2.0"` to `require`). See `https://packagist.org/packages/neonbug/` for a list of all Neonbug packages. 
 
