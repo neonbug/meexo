@@ -20,12 +20,12 @@ return [
      * The disk where source images are found. This is generally where your
      * admin stores uploaded files.
      */
-    'src_disk' => 'uploads',
+    'src_disk' => 'public',
 
     /*
      * The disk where cropped images will be saved.
      */
-    'crops_disk' => 'uploads',
+    'crops_disk' => 'public',
 
     /*
      * If using a remote src_disk, a local disk must be specified where remote
@@ -34,7 +34,7 @@ return [
      * see: https://image.intervention.io/v3/introduction/upgrade)
      * Set to false/null/empty-string to disable.
      */
-    'tmp_disk' => false,
+    'tmp_disk' => 'public',
 
     /*
      * Maximum number of sizes to allow for a particular source file. This is to
@@ -62,7 +62,7 @@ return [
      *
      * @var string
      */
-    'path' => 'uploads/(.*)$',
+    'path' => 'storage/(.*)$',
 
     /*
      * A regex pattern that works like `path` except it is only used by the
@@ -87,7 +87,7 @@ return [
      *
      * @var string | boolean
      */
-    'signing_key' => false,
+    'signing_key' => 'app.key',
 
     /*
      * The PHP memory limit used by the script to generate thumbnails. Some
