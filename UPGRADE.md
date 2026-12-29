@@ -26,6 +26,7 @@ A site is a copy of the template, so you need to make these changes in the site 
 * `config/app.php`:
 	* replace `Neonbug\Common\Mail\MailServiceProvider` with `Illuminate\Mail\MailServiceProvider`
 	* replace `Bkwld\Croppa\ServiceProvider` with `Bkwld\Croppa\CroppaServiceProvider`
+	* remove `$is_artisan_optimize` and both conditions that use it. Otherwise `php artisan optimize` caches the config without Neonbug packages, which breaks the site. If that happens, delete `config.php` and `routes-v7.php` from `bootstrap/cache`, since artisan might not work either.
 
 * `config/database.php`: rename `schema` to `search_path` in the `pgsql` connection.
 

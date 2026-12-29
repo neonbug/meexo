@@ -41,6 +41,38 @@ class PublicPagesTest extends TestCase {
 		$this->get('/')->assertStatus(200)->assertDontSee('temporarily offline');
 	}
 
+	// cached config has to contain Neonbug packages
+	public function testPackagesAreLoadedWhenOptimizing()
+	{
+		$old_argv = $_SERVER['argv']; // config would use a variable named $argv
+		$_SERVER['argv'] = [ 'artisan', 'optimize' ];
+		try
+		{
+			$config = require base_path('config/app.php');
+		}
+		finally
+		{
+			$_SERVER['argv'] = $old_argv;
+		}
+		$this->assertContains('Neonbug\Common\Providers\ServiceProvider', $config['providers']);
+		$this->assertContains('Neonbug\Common\Translation\TranslationServiceProvider', $config['providers']);
+	}
+
+	// routes depend on the current language and on slugs
+	public function testRoutesAreNeverCached()
+	{
+		$path = $this->app->getCachedRoutesPath();
+		try
+		{
+			$this->artisan('route:cache')->assertExitCode(0);
+			$this->assertFileDoesNotExist($path);
+		}
+		finally
+		{
+			if (file_exists($path)) unlink($path); // would break the site
+		}
+	}
+
 	public function testViewsCanBeCached()
 	{
 		$this->artisan('view:cache')->assertExitCode(0);
