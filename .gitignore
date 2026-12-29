@@ -1,6 +1,10 @@
 /vendor
 /node_modules
 .env
+.env.local
+# Google service account keys
+/resources/assets/*.json
+/resources/assets/*.p12
 /public/thumbs
 /public/uploads
 neonbug/Common/assets/admin_assets/js/semanticui/_src/dist/
