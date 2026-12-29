@@ -44,6 +44,73 @@ class AdminAuthTest extends TestCase {
 		$this->assertGuest();
 	}
 
+	public function testRepeatedWrongPasswordsAreBlocked()
+	{
+		$wrong = [ 'username' => 'Wrong username or password' ];
+		for ($i=0; $i<5; $i++) $this->login('admin', 'wrong')->assertSessionHasErrors($wrong);
+
+		// even the right password doesn't work now
+		$this->login()->assertStatus(302);
+		$this->assertStringContainsString('Too many', session('errors')->first('username'));
+		$this->login('ADMIN')->assertStatus(302);
+		$this->assertStringContainsString('Too many', session('errors')->first('username'));
+		$this->assertGuest();
+		$this->post('/en/admin/login', [ 'username' => 'admin', 'password' => 'admin', '_token' => $this->csrfToken() ],
+			[ 'X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'application/json' ])
+			->assertStatus(429)->assertJsonStructure([ 'username' ]);
+
+		// other users and addresses aren't blocked
+		$this->login('other', 'wrong')->assertSessionHasErrors($wrong);
+		$this->withServerVariables([ 'REMOTE_ADDR' => '10.0.0.1' ]);
+		$this->login()->assertRedirect(route('admin-home'));
+		$this->get('/en/admin/logout');
+
+		$this->withServerVariables([ 'REMOTE_ADDR' => '127.0.0.1' ]);
+		$this->travel(61)->seconds();
+		$this->login()->assertRedirect(route('admin-home'));
+	}
+
+	public function testSuccessfulLoginResetsFailedAttempts()
+	{
+		for ($round=0; $round<2; $round++)
+		{
+			for ($i=0; $i<4; $i++) $this->login('admin', 'wrong');
+			$this->login()->assertRedirect(route('admin-home'));
+			$this->get('/en/admin/logout');
+		}
+	}
+
+	public function testReturnUrlHasToBeLocal()
+	{
+		$root = 'http://' . parse_url(url('/'), PHP_URL_HOST);
+
+		foreach ([ $root . '/en/admin/user/list?a=1', '/en/admin/user/list', $root ] as $url)
+		{
+			$this->assertSame(url($url), $this->loginAndReturn($url));
+		}
+
+		foreach ([ 'https://example.org/', '//example.org', '/\\example.org', "/\t/example.org", '\\\\example.org',
+			$root . '.example.org/', $root . '@example.org/', 'javascript:alert(1)', 'example.org',
+			[ 'https://example.org/' ] ] as $url)
+		{
+			$this->assertSame(route('admin-home'), $this->loginAndReturn($url), json_encode($url));
+		}
+
+		// failed login doesn't keep it either
+		$location = $this->post('/en/admin/login', [ 'username' => 'admin', 'password' => 'wrong',
+			'return_url' => 'https://example.org/', '_token' => $this->csrfToken() ])->headers->get('Location');
+		$this->assertStringNotContainsString('example.org', $location);
+	}
+
+	private function loginAndReturn($url)
+	{
+		$location = $this->post('/en/admin/login', [ 'username' => 'admin', 'password' => 'admin', 'return_url' => $url,
+			'_token' => $this->csrfToken() ])->assertStatus(302)->headers->get('Location');
+		$this->assertAuthenticated();
+		$this->get('/en/admin/logout');
+		return $location;
+	}
+
 	public function testMissingCsrfTokenIsRejected()
 	{
 		$this->get('/en/admin/login');
