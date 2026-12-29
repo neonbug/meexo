@@ -79,6 +79,15 @@ The old Google Analytics doesn't work anymore, so the site now uses Google Analy
 
 * If you extend classes from Neonbug packages or Croppa, check that your methods still match. `url` and `url_resize` in `CroppaHelpers` now have a `string` return type.
 
+* Cached items now have a separate key for each language. Before, all languages in production showed the one that was opened first. If a package's `Controller` caches items, add `use Neonbug\Common\Helpers\ItemCache;` and change the keys:
+
+	```
+	Cache::rememberForever(ItemCache::itemsKey(static::PACKAGE_NAME), $get_items)
+	Cache::rememberForever(ItemCache::itemKey(static::PACKAGE_NAME, $id), $get_item)
+	```
+
+	If an admin controller clears these keys by itself, use `ItemCache::forgetItems($package_name)` and `ItemCache::forgetItem($package_name, $id)`.
+
 * For everything else, see Laravel's upgrade guides for versions 8 to 13.
 
 ## 7. Admin lists
