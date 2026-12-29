@@ -79,6 +79,8 @@ php artisan cache:clear
 php artisan view:clear
 ```
 
+`vendor:publish` replaces package scripts and styles in `public/vendor`. If you've changed any of them there, move your changes over afterwards.
+
 Clearing the cache is important, since it contains items saved by the old version.
 
 Then check that you can log in, edit and save an item, see images on the site and send a contact form.
