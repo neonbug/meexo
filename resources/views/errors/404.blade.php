@@ -1,7 +1,7 @@
 @extends('layouts.master')
 
 @section('description', '')
-@section('title', [ '404' ])
+@section('title', '404')
 
 @section('content')
 	<div class="content white contentpage">
