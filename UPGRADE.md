@@ -87,6 +87,8 @@ This also applies to settings of the file browser in `public/vendor/common/admin
 
 The file browser now only works for users who are logged in to the admin area. Sites with version 1 let anyone upload and delete files, so make sure that its files get replaced. `public` has to be inside the site's directory, otherwise the file browser denies access to everyone.
 
+If the site runs on nginx, also see section `6.1. Disable scripts in uploads directory` in the template's `INSTALL.md`.
+
 Clearing the cache is important, since it contains items saved by the old version.
 
 Then check that you can log in, edit and save an item, see images on the site and send a contact form.
