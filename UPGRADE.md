@@ -81,7 +81,27 @@ The old Google Analytics doesn't work anymore, so the site now uses Google Analy
 
 * For everything else, see Laravel's upgrade guides for versions 8 to 13.
 
-## 7. Finish
+## 7. Admin lists
+
+Admin lists can now be searched, filtered, sorted and split into pages. Existing packages work without changes, but note that:
+
+* Lists show the newest items (by ID) first, 25 per page. Before, they were in the order returned by `getForAdminList()`. You can change this for each package in its config:
+
+	```
+	'list' => [
+		'page_size'    => 50,
+		'default_sort' => [ 'title' => 'asc' ], // false keeps the order from getForAdminList()
+		'fields'       => [ ... ]
+	]
+	```
+
+* Lists with manual order (e.g. galleries) show all items in their saved order. Items can only be dragged while the list isn't sorted, filtered or split into pages.
+
+* Custom field types still work, but they're slower than built-in ones, because a view is rendered for each item. The same goes for built-in field types that you've changed in `resources/views/vendor/common_admin/list_fields`. Their scripts have to handle rows being redrawn: use delegated events, or listen to `list:draw` on `.items-table`.
+
+* If the site has its own `resources/views/vendor/common_admin/list.blade.php`, it keeps the old list. Delete that file to get the new one.
+
+## 8. Finish
 
 Issue these commands in your terminal:
 

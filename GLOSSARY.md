@@ -19,3 +19,11 @@ _Avoid_: Plugin, module
 **App package**:
 A feature that belongs to a single site and is never shared with others.
 _Avoid_: Local package, custom module
+
+**Admin list**:
+The page in the admin area that lists all items of one package.
+_Avoid_: List view
+
+**Manual order**:
+The order of items that an editor sets by dragging them.
+_Avoid_: Ordering
