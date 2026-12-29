@@ -44,6 +44,12 @@ class AdminAuthTest extends TestCase {
 		$this->assertGuest();
 	}
 
+	public function testDefaultPasswordIsRandom()
+	{
+		$this->assertNotEmpty(self::$default_password_hash);
+		$this->assertFalse(password_verify('admin', self::$default_password_hash));
+	}
+
 	public function testRepeatedWrongPasswordsAreBlocked()
 	{
 		$wrong = [ 'username' => 'Wrong username or password' ];

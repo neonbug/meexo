@@ -148,4 +148,6 @@ If the site runs on nginx, also see section `6.1. Disable scripts in uploads dir
 
 Clearing the cache is important, since it contains items saved by the old version.
 
+Sites made with version 1 started with username `admin` and password `admin`. If the password is still the same, change it.
+
 Then check that you can log in, edit and save an item, see images on the site and send a contact form.

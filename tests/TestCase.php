@@ -28,6 +28,7 @@ abstract class TestCase extends \Illuminate\Foundation\Testing\TestCase {
 	];
 
 	private static $migrated = false;
+	protected static $default_password_hash = null;
 	private static $public_dir = null;
 
 	public function createApplication()
@@ -135,6 +136,12 @@ abstract class TestCase extends \Illuminate\Foundation\Testing\TestCase {
 				$paths[] = self::packageDir($package) . '/database/migrations';
 			}
 			$app->make(Kernel::class)->call('migrate:fresh', [ '--path' => $paths, '--realpath' => true, '--force' => true ]);
+
+			// migration creates a random password
+			$admin = DB::table('user')->where('username', 'admin');
+			self::$default_password_hash = $admin->value('password');
+			$admin->update([ 'password' => bcrypt('admin') ]);
+
 			$app->flush();
 		}
 		finally
