@@ -31,6 +31,16 @@ class PublicPagesTest extends TestCase {
 		$this->get('/en/no-such-page')->assertStatus(404)->assertSee('contentpage');
 	}
 
+	public function testOfflineSwitch()
+	{
+		config([ 'neonbug.common.online' => false ]);
+		$this->get('/')->assertStatus(503)->assertSee('temporarily offline');
+		$this->get('/en/admin/login')->assertStatus(200)->assertDontSee('temporarily offline');
+
+		config([ 'neonbug.common.online' => true ]);
+		$this->get('/')->assertStatus(200)->assertDontSee('temporarily offline');
+	}
+
 	public function testViewsCanBeCached()
 	{
 		$this->artisan('view:cache')->assertExitCode(0);
