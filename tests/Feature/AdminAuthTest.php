@@ -76,6 +76,40 @@ class AdminAuthTest extends TestCase {
 			->assertStatus(200)->assertJson([ 'success' => true ]);
 	}
 
+	// main.js shows the login dialog when public/check-token.php returns false
+	public function testCheckTokenScript()
+	{
+		config([ 'session.cookie' => 'custom_session' ]);
+		$this->app['session']->forgetDrivers();
+		$this->login();
+		$response = $this->get('/en/admin')->assertStatus(200);
+
+		$expirations = [];
+		$cookies     = [];
+		foreach ($response->headers->getCookies() as $cookie)
+		{
+			$expirations[$cookie->getName()] = $cookie->getExpiresTime();
+			$cookies[$cookie->getName()]     = $cookie->getValue();
+		}
+
+		$this->assertTrue($this->runCheckTokenScript($cookies));
+		$this->assertFalse($this->runCheckTokenScript([]));
+
+		// the script only checks one of the cookies, so they have to expire together
+		$this->assertArrayHasKey('custom_session', $expirations);
+		$this->assertEqualsWithDelta($expirations['custom_session'], $expirations['XSRF-TOKEN'], 5);
+	}
+
+	private function runCheckTokenScript(array $cookies)
+	{
+		$original = $_COOKIE;
+		$_COOKIE = $cookies;
+		ob_start();
+		require __DIR__ . '/../../public/check-token.php';
+		$_COOKIE = $original;
+		return json_decode(ob_get_clean());
+	}
+
 	public function testEncryptedSession()
 	{
 		config([ 'session.encrypt' => true, 'session.driver' => 'file' ]);

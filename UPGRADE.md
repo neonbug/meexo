@@ -31,6 +31,8 @@ A site is a copy of the template, so you need to make these changes in the site 
 
 * `resources/views/layouts/master.blade.php`: if it loads `vendor/contact_form/assets/js/partial.js`, change it to `vendor/contact_form/js/partial.js`, as in the template. Remove `site::frontend.header.title` from the page title, since that translation doesn't exist.
 
+* `public/check-token.php`: copy it from the template. The old one keeps showing the login dialog in the admin area if `APP_NAME` or `SESSION_COOKIE` is set in `.env`.
+
 * `database/seeds`: rename to `database/seeders` and add `namespace Database\Seeders;` to the classes.
 
 ## 3. Images (Croppa)
