@@ -55,7 +55,19 @@ Existing images and their crops stay where they are.
 
 * `Mail::failures()` has been removed. Laravel throws an exception if a message can't be sent.
 
-## 5. App packages
+## 5. Google Analytics
+
+The old Google Analytics doesn't work anymore, so the site now uses Google Analytics 4.
+
+* Copy the `analytics` array and its description from the package's `src/config/common.php` to `config/neonbug/common.php`. The description explains where to get the new values.
+
+* In `.env`, replace `GOOGLE_ANALYTICS_ACCOUNT`, `GOOGLE_ANALYTICS_CERTIFICATE_NAME` and `GOOGLE_ANALYTICS_DEFAULT_PROFILE_ID` with `GOOGLE_ANALYTICS_MEASUREMENT_ID`, `GOOGLE_ANALYTICS_PROPERTY_ID` and `GOOGLE_ANALYTICS_KEY_FILE_NAME`. The key is now a JSON file instead of `.p12`.
+
+* In `resources/views/layouts/master.blade.php`, replace the Google Analytics script with the one from the template. It doesn't save any cookies.
+
+* In `composer.json`, `google/apiclient` has been replaced with `google/auth`. If your own code uses `Google_*` classes, keep `google/apiclient`.
+
+## 6. App packages
 
 * In repositories created by `make:meexo-package`, remove default values from the constructor. Laravel would otherwise pass `null` instead of the dependencies:
 
@@ -69,7 +81,7 @@ Existing images and their crops stay where they are.
 
 * For everything else, see Laravel's upgrade guides for versions 8 to 13.
 
-## 6. Finish
+## 7. Finish
 
 Issue these commands in your terminal:
 
