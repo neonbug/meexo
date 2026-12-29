@@ -11,7 +11,7 @@
 		"guzzlehttp/guzzle": "^7.2",
 		"laravel/framework": "^13.0",
 		"laravel/tinker": "^3.0",
-		"google/apiclient": "^1.1", 
+		"google/auth": "^1.18", 
 		"neonbug/meexo-common": "^2.0", 
 		"neonbug/meexo-translation": "^2.0", 
 		"neonbug/meexo-user": "^2.0"

@@ -42,6 +42,8 @@
 
 * Change `DB_*` constants.
 
+* To use Google Analytics 4, set `GOOGLE_ANALYTICS_MEASUREMENT_ID` (counts visits). To also show visits on the dashboard, set `GOOGLE_ANALYTICS_PROPERTY_ID` and `GOOGLE_ANALYTICS_KEY_FILE_NAME`. See `config/neonbug/common.php` for where to get them. The file is created in step 5.
+
 ### 3.2. config/app.php file
 
 * Add available languages to `available_locales` and `admin_available_locales` arrays and change the default languages by changing `default_locale` and `admin_default_locale` values.
