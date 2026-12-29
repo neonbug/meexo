@@ -7,7 +7,7 @@
 			<div class="quote">{{ Inspiring::quote() }}</div>
 			
 			<div>
-				{!! $contact_form !!}
+				{!! isSet($contact_form) ? $contact_form : '' !!}
 			</div>
 		</div>
 	</div>
