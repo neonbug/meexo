@@ -40,6 +40,23 @@ class AdminListTest extends TestCase {
 		$this->assertNull($this->getListTable('news')['default_sort']);
 	}
 
+	public function testColumnWidth()
+	{
+		$this->requirePackage('news');
+		config([
+			'neonbug.news.list.fields.title.column_width'     => 300,
+			'neonbug.news.list.fields.slug.column_width'      => null,
+			'neonbug.news.list.fields.published.column_width' => ''
+		]);
+
+		$widths = array_column($this->getListTable('news')['columns'], 'width', 'name');
+		$this->assertSame(300, $widths['title']);
+		$this->assertNull($widths['slug']);
+		$this->assertNull($widths['published']);
+		$this->assertNull($widths['id_news']);
+		$this->get('/en/admin/news/list')->assertSee('style="width: 300px;"', false);
+	}
+
 	public function testValues()
 	{
 		$this->requirePackage('news');

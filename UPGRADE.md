@@ -95,6 +95,8 @@ Admin lists can now be filtered, sorted and split into pages. Existing packages 
 	]
 	```
 
+* To set a fixed width of a column, add `column_width` (in pixels, including padding) to its field in the config, e.g. `'ord' => [ 'type' => 'text', 'column_width' => 120 ]`. Without it, the width depends on the contents. In galleries, the order column has it by default, but if the site has its own `config/neonbug/gallery.php`, you have to add it there.
+
 * Lists with manual order (e.g. galleries) show all items in their saved order. Items can only be dragged while the list isn't sorted, filtered or split into pages.
 
 * Custom field types still work, but they're slower than built-in ones, because a view is rendered for each item. The same goes for built-in field types that you've changed in `resources/views/vendor/common_admin/list_fields`. Their scripts have to handle rows being redrawn: use delegated events, or listen to `list:draw` on `.items-table`.
