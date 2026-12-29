@@ -29,6 +29,8 @@ A site is a copy of the template, so you need to make these changes in the site 
 
 * `config/database.php`: rename `schema` to `search_path` in the `pgsql` connection.
 
+* `resources/views/layouts/master.blade.php`: if it loads `vendor/contact_form/assets/js/partial.js`, change it to `vendor/contact_form/js/partial.js`, as in the template. Remove `site::frontend.header.title` from the page title, since that translation doesn't exist.
+
 * `database/seeds`: rename to `database/seeders` and add `namespace Database\Seeders;` to the classes.
 
 ## 3. Images (Croppa)
@@ -59,6 +61,8 @@ Existing images and their crops stay where they are.
 	public function __construct(Language $language, ResourceRepository $resource_repository)
 	```
 
+* Create an empty `resources/admin_views` directory (with a `.gitkeep` file) in packages that don't have one. Otherwise `php artisan view:cache` fails.
+
 * If you extend classes from Neonbug packages or Croppa, check that your methods still match. `url` and `url_resize` in `CroppaHelpers` now have a `string` return type.
 
 * For everything else, see Laravel's upgrade guides for versions 8 to 13.
@@ -69,6 +73,7 @@ Issue these commands in your terminal:
 
 ```
 composer update
+php artisan vendor:publish --tag=public --force
 php artisan migrate
 php artisan cache:clear
 php artisan view:clear
