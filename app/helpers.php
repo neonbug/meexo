@@ -14,6 +14,9 @@ if ( ! function_exists('resize_contents_images'))
 		return preg_replace_callback(
 			"/(\"|')(\/uploads\/images\/.*)(\"|')/iU", 
 			function ($matches) use ($width) {
+				// skip GIFs and SVGs
+				if (mb_stripos($matches[2], '.gif') !== false || mb_stripos($matches[2], '.svg') !== false) return $matches[0];
+				
 				if (mb_strlen($matches[2]) == 0 || mb_substr($matches[2], 0, 1) != '/')
 				{
 					return $matches[0];
