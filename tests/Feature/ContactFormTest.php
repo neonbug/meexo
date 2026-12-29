@@ -34,11 +34,21 @@ class ContactFormTest extends TestCase {
 			->assertStatus(200)->assertExactJson([ 'success' => true ]);
 
 		$this->assertCount(1, $messages);
-		$this->assertSame([ 'a@example.com', 'b@example.com' ], array_keys($messages[0]->getTo()));
+		$this->assertSame([ 'a@example.com', 'b@example.com' ], array_map(function($address) {
+			return $address->getAddress();
+		}, $messages[0]->getTo()));
 		$this->assertSame(trans('contact_form::frontend.mail.subject'), $messages[0]->getSubject());
-		$this->assertStringContainsString('Hello there', $messages[0]->getBody());
+		$this->assertStringContainsString('Hello there', $messages[0]->getHtmlBody());
 	}
 
+	public function testMailFailureIsReported()
+	{
+		config([ 'mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1 ]);
+		
+		$this->submit([ 'email' => 'me@example.com', 'name' => 'Me', 'message' => 'Hello there' ])
+			->assertStatus(200)->assertJson([ 'success' => false, 'error_code' => 4 ]);
+	}
+	
 	public function testMissingFieldIsReported()
 	{
 		$this->submit([ 'email' => 'me@example.com' ])->assertStatus(200)

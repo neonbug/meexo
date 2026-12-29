@@ -19,7 +19,7 @@ class Kernel extends HttpKernel {
 		\Neonbug\Common\Http\Middleware\VerifyCsrfToken::class,
 		\Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
 		\App\Http\Middleware\TrimStrings::class,
-		\Fruitcake\Cors\HandleCors::class,
+		\Illuminate\Http\Middleware\HandleCors::class,
 	];
 
 	/**

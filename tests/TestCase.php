@@ -109,8 +109,7 @@ abstract class TestCase extends \Illuminate\Foundation\Testing\TestCase {
 
 			if ($with_packages) $config->set('app.providers', array_values(array_unique($providers)));
 
-			$config->set('croppa.src_dir', self::$public_dir . '/uploads');
-			$config->set('croppa.crops_dir', self::$public_dir . '/uploads');
+			$config->set('filesystems.disks.uploads.root', self::$public_dir . '/uploads');
 		});
 
 		$app->make(Kernel::class)->bootstrap();

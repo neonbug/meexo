@@ -1,34 +1,42 @@
-<?php return array(
+<?php
 
+declare(strict_types=1);
+
+use Bkwld\Croppa\Filters\BlackWhite;
+use Bkwld\Croppa\Filters\Blur;
+use Bkwld\Croppa\Filters\Darkgray;
+use Bkwld\Croppa\Filters\Negative;
+use Bkwld\Croppa\Filters\OrangeWarhol;
+use Bkwld\Croppa\Filters\TurquoiseWarhol;
+
+return [
     /*
     |-----------------------------------------------------------------------------
     | Image source and crop destination
     |-----------------------------------------------------------------------------
     */
 
-    /**
-     * The directory where source images are found. This is generally where your
-     * admin stores uploaded files. Can be either an absolute path to your local
-     * disk (the default) or the name of an IoC binding of a Flysystem instance.
-     *
-     * @var string  Absolute path in local fileystem
-     *      string  IoC binding name of League\Flysystem\Filesystem
-     *      string  IoC binding name of League\Flysystem\Cached\CachedAdapter
+    /*
+     * The disk where source images are found. This is generally where your
+     * admin stores uploaded files.
      */
-    'src_dir' => public_path().'/uploads',
+    'src_disk' => 'uploads',
 
-    /**
-     * The directory where cropped images should be saved. The route to the
-     * cropped versions is what should be rendered in your markup; it must be a
-     * web accessible directory.
-     *
-     * @var string  Absolute path in local fileystem
-     *      string  IoC binding name of League\Flysystem\Filesystem
-     *      string  IoC binding name of League\Flysystem\Cached\CachedAdapter
+    /*
+     * The disk where cropped images will be saved.
      */
-    'crops_dir' => public_path().'/uploads',
+    'crops_disk' => 'uploads',
 
-    /**
+    /*
+     * If using a remote src_disk, a local disk must be specified where remote
+     * source images are temporarily copied.
+     * (The Intervention Image library can't download remote images -
+     * see: https://image.intervention.io/v3/introduction/upgrade)
+     * Set to false/null/empty-string to disable.
+     */
+    'tmp_disk' => false,
+
+    /*
      * Maximum number of sizes to allow for a particular source file. This is to
      * limit scripts from filling up your hard drive with images. Set to false or
      * comment out to have no limit. This is disabled by default because the
@@ -38,26 +46,25 @@
      */
     'max_crops' => false,
 
-
     /*
     |-----------------------------------------------------------------------------
     | URL parsing and generation
     |-----------------------------------------------------------------------------
     */
 
-    /**
+    /*
      * A regex pattern that is applied to both the src url passed to
      * `Croppa::url()` as well as the crop path received when handling a crop
-     * request to find the path to the src image relative to both the src_dir
-     * and crops_dirs. This path will be used to find the source image in the
-     * src_dir. The path component of the regex must exist in the first captured
+     * request to find the path to the src image relative to both the src_disk
+     * and crops_disks. This path will be used to find the source image in the
+     * src_disk. The path component of the regex must exist in the first captured
      * subpattern. In other words, in the `preg_match` $matches[1].
      *
      * @var string
      */
     'path' => 'uploads/(.*)$',
 
-    /**
+    /*
      * A regex pattern that works like `path` except it is only used by the
      * `Croppa::url($url)` generator function. If the $path url matches, it is
      * passed through with no Croppa URL suffixes added. Thus, it will not be
@@ -68,14 +75,7 @@
      */
     'ignore' => '\.(gif|GIF)$',
 
-    /**
-     * A string that is prepended to the path captured by the `path` pattern
-     * (above) that is used to from the URL to crops.
-     */
-    // 'url_prefix' => '//'.Request::getHttpHost().'/uploads/',         // Local
-    // 'url_prefix' => 'https://your-bucket.s3.amazonaws.com/uploads/', // S3
-
-    /**
+    /*
      * Reject attempts to maliciously create images by signing the generated
      * request with a hash based on the request parameters and this signing key.
      * Set to 'app.key' to use Laravel's `app.key` config, any other string to use
@@ -89,7 +89,7 @@
      */
     'signing_key' => false,
 
-    /**
+    /*
      * The PHP memory limit used by the script to generate thumbnails. Some
      * images require a lot of memory to perform the resize, so you may increase
      * this memory limit.
@@ -102,7 +102,7 @@
     |-----------------------------------------------------------------------------
     */
 
-    /**
+    /*
      * The jpeg quality of generated images. The difference between 100 and 95
      * usually cuts the file size in half. Going down to 70 looks ok on photos
      * and will reduce filesize by more than another half but on vector files
@@ -110,36 +110,35 @@
      *
      * @var integer
      */
-    'jpeg_quality' => 95,
+    'quality' => 95,
 
-    /**
+    /*
      * Turn on interlacing to make progessive jpegs.
      *
      * @var boolean
      */
     'interlace' => true,
 
-    /**
+    /*
      * If the source image is smaller than the requested size, allow Croppa to
      * scale up the image. This will reduce in quality loss.
      *
      * @var boolean
      */
-    'upscale' => false,
+    'upsize' => false,
 
-    /**
+    /*
      * Filters for adding additional GD effects to an image and using them as parameter
      * in the croppa image slug.
      *
      * @var array
      */
     'filters' => [
-        'gray'      => Bkwld\Croppa\Filters\BlackWhite::class,
-        'darkgray'  => Bkwld\Croppa\Filters\Darkgray::class,
-        'blur'      => Bkwld\Croppa\Filters\Blur::class,
-        'negative'  => Bkwld\Croppa\Filters\Negative::class,
-        'orange'    => Bkwld\Croppa\Filters\OrangeWarhol::class,
-        'turquoise' => Bkwld\Croppa\Filters\TurquoiseWarhol::class,
+        'gray' => BlackWhite::class,
+        'darkgray' => Darkgray::class,
+        'blur' => Blur::class,
+        'negative' => Negative::class,
+        'orange' => OrangeWarhol::class,
+        'turquoise' => TurquoiseWarhol::class,
     ],
-
-);
+];
