@@ -91,6 +91,8 @@ The old Google Analytics doesn't work anymore, so the site now uses Google Analy
 
 * Image and file fields only accept file types listed in `config/neonbug/file_manager.php`. Image fields and galleries don't accept SVG by default. To allow other types in an image or file field, add e.g. `'allowed_extensions' => [ 'jpg', 'png', 'svg' ]` to it in the package's config, both under `add` and `edit`. Files that are already uploaded aren't affected.
 
+* Users don't have public pages (`/en/user`) anymore. If the site uses `Neonbug\User\Controllers\Controller`, routes like `user::index` or `user::item`, or public views from the User package, move them to your own package. Otherwise you can delete `resources/views/vendor/user`.
+
 * For everything else, see Laravel's upgrade guides for versions 8 to 13.
 
 ## 7. Admin lists

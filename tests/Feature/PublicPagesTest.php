@@ -31,6 +31,11 @@ class PublicPagesTest extends TestCase {
 		$this->get('/en/no-such-page')->assertStatus(404)->assertSee('contentpage');
 	}
 
+	public function testUsersAreNotPublic()
+	{
+		foreach ([ '/en/user', '/en/user/index', '/en/user/item/1' ] as $url) $this->get($url)->assertStatus(404);
+	}
+
 	public function testOfflineSwitch()
 	{
 		config([ 'neonbug.common.online' => false ]);
