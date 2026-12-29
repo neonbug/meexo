@@ -93,7 +93,7 @@ php artisan migrate
 
 ### 6.1. Disable scripts in uploads directory
 
-The server must never run scripts from `public/uploads`. On Apache, the file browser takes care of this by creating a `.htaccess` file there. **Nginx ignores that file**, so add this to the site's `server` block, above the location that runs PHP:
+The server must never run scripts from `public/uploads`. On Apache, the file manager takes care of this by creating a `.htaccess` file there. **Nginx ignores that file**, so add this to the site's `server` block, above the location that runs PHP:
 
 ```
 location ~* ^/uploads/.*\.(php[0-9]*|phps|pht|phtml?|phar)(\.|/|$) {

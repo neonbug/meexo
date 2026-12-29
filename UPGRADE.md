@@ -83,9 +83,17 @@ php artisan view:clear
 
 `vendor:publish` replaces package scripts and styles in `public/vendor`. If you've changed any of them there, move your changes over afterwards.
 
-This also applies to settings of the file browser in `public/vendor/common/admin_assets/js/ckeditor/plugins/kcfinder/conf/config.php`.
+KCFinder has been replaced by a new file manager, which only works for users who are logged in to the admin area. **Delete KCFinder from the site**, because `vendor:publish` doesn't. The version in old sites lets anyone upload and delete files:
 
-The file browser now only works for users who are logged in to the admin area. Sites with version 1 let anyone upload and delete files, so make sure that its files get replaced. `public` has to be inside the site's directory, otherwise the file browser denies access to everyone.
+```
+rm -r public/vendor/common/admin_assets/js/ckeditor/plugins/kcfinder
+```
+
+The new file manager uses the same `public/uploads/images` and `public/uploads/files` directories, so existing files and links keep working. Thumbnails are now in `public/uploads/file_manager_thumbs`, so you can delete `public/uploads/.thumbs`.
+
+If you've changed KCFinder's settings, set them again in `config/neonbug/file_manager.php`. You get this file by running `php artisan vendor:publish --provider="Neonbug\Common\Providers\ServiceProvider"`. Only file types listed there can be uploaded.
+
+If your own scripts open KCFinder, change their URLs to `/admin/file-manager/images/browse?editor=ckeditor` and `/admin/file-manager/files/browse?editor=ckeditor`. For uploads from dialogs, use `/admin/file-manager/images/upload` and `/admin/file-manager/files/upload`.
 
 If the site runs on nginx, also see section `6.1. Disable scripts in uploads directory` in the template's `INSTALL.md`.
 

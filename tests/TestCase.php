@@ -184,6 +184,9 @@ abstract class TestCase extends \Illuminate\Foundation\Testing\TestCase {
 		$files->copyDirectory(self::packageDir('common') . '/assets/admin_assets/images/login', 
 			$dir . '/vendor/common/admin_assets/images/login');
 
+		$files->copyDirectory(self::packageDir('common') . '/assets/admin_assets/js/fileimagemanager', 
+			$dir . '/vendor/common/admin_assets/js/fileimagemanager');
+
 		self::$public_dir = $dir;
 	}
 
