@@ -10,9 +10,31 @@ class PublicPagesTest extends TestCase {
 		$this->get('/en')->assertStatus(200);
 	}
 
+	public function testHomePageTitleIsTranslated()
+	{
+		$this->get('/')->assertSee('<title>Website title</title>', false);
+	}
+
+	public function testHomePageLoadsContactFormScriptOnlyIfPublished()
+	{
+		$script = public_path('vendor/contact_form/js/partial.js');
+		if (file_exists($script)) unlink($script);
+		$this->get('/')->assertStatus(200)->assertDontSee('partial.js');
+
+		if (!is_dir(dirname($script))) mkdir(dirname($script), 0777, true);
+		touch($script);
+		$this->get('/')->assertStatus(200)->assertSee('vendor/contact_form/js/partial.js');
+	}
+
 	public function testMissingPageUsesSiteErrorPage()
 	{
 		$this->get('/en/no-such-page')->assertStatus(404)->assertSee('contentpage');
+	}
+
+	public function testViewsCanBeCached()
+	{
+		$this->artisan('view:cache')->assertExitCode(0);
+		$this->artisan('view:clear')->assertExitCode(0);
 	}
 
 	// routes with the same URI but different names have to coexist (see App\Http\RouteCollection)

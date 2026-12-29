@@ -62,6 +62,43 @@ class AdminAuthTest extends TestCase {
 		$this->post('/en/admin/check-token', [], [ 'X-XSRF-TOKEN' => 'invalid' ])->assertStatus(302);
 	}
 
+	// admin pages stay open after the session expires, so main.js logs in again with tokens from these responses
+	public function testLoginWithTokensForScripts()
+	{
+		$headers = [ 'X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'application/json' ];
+		$token = $this->get('/en/admin/token')->assertStatus(200)->json('token');
+
+		$token = $this->post('/en/admin/login', [ 'username' => 'admin', 'password' => 'admin' ], 
+				$headers + [ 'X-CSRF-TOKEN' => $token ])
+			->assertStatus(200)->assertJson([ 'success' => true ])->json('token');
+
+		$this->post('/en/admin/check-token', [], $headers + [ 'X-CSRF-TOKEN' => $token ])
+			->assertStatus(200)->assertJson([ 'success' => true ]);
+	}
+
+	public function testEncryptedSession()
+	{
+		config([ 'session.encrypt' => true, 'session.driver' => 'file' ]);
+		$this->app['session']->forgetDrivers();
+
+		$session = $this->app['session']->driver();
+		$session->put('secret', 'plain-value');
+		$session->save();
+		$this->app['session']->forgetDrivers();
+
+		$file = config('session.files') . '/' . $session->getId();
+		$contents = file_get_contents($file);
+		$restored = $this->app['session']->driver();
+		$restored->setId($session->getId());
+		$restored->start();
+		unlink($file);
+
+		$this->assertStringNotContainsString('plain-value', $contents);
+		$this->assertSame('plain-value', $restored->get('secret'));
+		$this->assertFalse($restored->has('_token')); // token is only created when it's needed
+		$this->assertNotEmpty($restored->token());
+	}
+
 	// session cookie is only set once there's something worth remembering in the session
 	public function testSessionCookieIsSetAfterLogin()
 	{

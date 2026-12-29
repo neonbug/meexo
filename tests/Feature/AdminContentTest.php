@@ -22,6 +22,34 @@ class AdminContentTest extends TestCase {
 		$this->deleteItem('news', $id);
 	}
 
+	public function testCheckSlug()
+	{
+		$this->requirePackage('news');
+
+		$this->login();
+		$this->post('/en/admin/news/add', [
+			'_token' => $this->app['session']->token(),
+			'field' => [ 
+				-1 => [ 'published_from_date' => '2020-01-01', 'published' => '1' ], 
+				1 => [ 'title' => 'Title', 'slug' => 'taken' ] 
+			]
+		]);
+		$id = DB::table('news')->value('id_news');
+
+		$this->assertFalse($this->isSlugValid('taken', -1));
+		$this->assertFalse($this->isSlugValid('taken', null));
+		$this->assertTrue($this->isSlugValid('taken', $id));
+		$this->assertTrue($this->isSlugValid('free', -1));
+	}
+
+	private function isSlugValid($slug, $id_item)
+	{
+		return $this->post('/en/admin/news/check-slug', [
+			'_token' => $this->app['session']->token(),
+			'id_language' => 1, 'name' => 'slug', 'value' => $slug, 'id_item' => $id_item
+		])->assertStatus(200)->json('valid');
+	}
+
 	public function testNewsPreview()
 	{
 		$this->requirePackage('news');

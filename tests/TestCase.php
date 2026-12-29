@@ -94,7 +94,7 @@ abstract class TestCase extends \Illuminate\Foundation\Testing\TestCase {
 		}
 
 		$app = require __DIR__ . '/../bootstrap/app.php';
-		$app->instance('path.public', self::$public_dir);
+		$app->usePublicPath(self::$public_dir);
 
 		$app->beforeBootstrapping(RegisterProviders::class, function($app) use ($with_packages) {
 			$config = $app['config'];
