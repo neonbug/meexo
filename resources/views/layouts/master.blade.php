@@ -86,24 +86,56 @@ else
 <body>
 	@yield('content')
 
-	@if (Config::get('neonbug.common.analytics.default_profile_id') != '')
-	<script>
-		(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-		(i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-		m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-		})(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+	@if (Config::get('neonbug.common.analytics.measurement_id') != '')
+	<?php
+	$ga_measurement_id = Config::get('neonbug.common.analytics.measurement_id');
 
-		ga('create', 'UA-{{ Config::get('neonbug.common.analytics.default_profile_id') }}-1', {
-			'storage': 'none',
-			'clientId': '<?php echo sha1(
-				(array_key_exists('HTTP_USER_AGENT',      $_SERVER) ? $_SERVER['HTTP_USER_AGENT'] : '') . 
-				(array_key_exists('HTTP_ACCEPT',          $_SERVER) ? $_SERVER['HTTP_ACCEPT'] : '') . 
-				(array_key_exists('HTTP_ACCEPT_LANGUAGE', $_SERVER) ? $_SERVER['HTTP_ACCEPT_LANGUAGE'] : '') . 
-				(array_key_exists('REMOTE_ADDR',          $_SERVER) ? $_SERVER['REMOTE_ADDR'] : '')
-			); ?>'
+	// visitors are recognized without cookies
+	$ga_visitor = sha1(
+		(array_key_exists('HTTP_USER_AGENT',      $_SERVER) ? $_SERVER['HTTP_USER_AGENT'] : '') .
+		(array_key_exists('HTTP_ACCEPT',          $_SERVER) ? $_SERVER['HTTP_ACCEPT'] : '') .
+		(array_key_exists('HTTP_ACCEPT_LANGUAGE', $_SERVER) ? $_SERVER['HTTP_ACCEPT_LANGUAGE'] : '') .
+		(array_key_exists('REMOTE_ADDR',          $_SERVER) ? $_SERVER['REMOTE_ADDR'] : '')
+	);
+	$ga_config = [
+		'client_id'  => hexdec(substr($ga_visitor, 0, 8)) . '.' . hexdec(substr($ga_visitor, 8, 8)),
+		'session_id' => (string)(time() - time() % 1800), // all views in the same half hour are one session
+		'allow_google_signals' => false
+	];
+	?>
+	<script>
+		// Google Analytics 4 can't be told not to use cookies, and it doesn't work if they're blocked,
+		// so keep its cookies in memory instead of saving them
+		(function() {
+			var cookie = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie');
+			var ga_cookies = {};
+			Object.defineProperty(document, 'cookie', {
+				configurable: true,
+				get: function() {
+					var items = Object.keys(ga_cookies).map(function(name) { return name + '=' + ga_cookies[name]; });
+					var saved = cookie.get.call(document);
+					return (saved == '' ? [] : [ saved ]).concat(items).join('; ');
+				},
+				set: function(value) {
+					var match = /^\s*(_ga[^=]*)=([^;]*)/.exec(value);
+					if (match) ga_cookies[match[1]] = match[2];
+					else cookie.set.call(document, value);
+				}
+			});
+		})();
+
+		window.dataLayer = window.dataLayer || [];
+		function gtag() { dataLayer.push(arguments); }
+		gtag('consent', 'default', {
+			'analytics_storage': 'granted',
+			'ad_storage': 'denied',
+			'ad_user_data': 'denied',
+			'ad_personalization': 'denied'
 		});
-		ga('send', 'pageview', {'anonymizeIp': true});
+		gtag('js', new Date());
+		gtag('config', {!! json_encode($ga_measurement_id) !!}, {!! json_encode($ga_config) !!});
 	</script>
+	<script async src="https://www.googletagmanager.com/gtag/js?id={{ urlencode($ga_measurement_id) }}"></script>
 	@endif
 	
 	@yield('after-content', '')
