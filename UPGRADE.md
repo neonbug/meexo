@@ -83,6 +83,10 @@ php artisan view:clear
 
 `vendor:publish` replaces package scripts and styles in `public/vendor`. If you've changed any of them there, move your changes over afterwards.
 
+This also applies to settings of the file browser in `public/vendor/common/admin_assets/js/ckeditor/plugins/kcfinder/conf/config.php`.
+
+The file browser now only works for users who are logged in to the admin area. Sites with version 1 let anyone upload and delete files, so make sure that its files get replaced. `public` has to be inside the site's directory, otherwise the file browser denies access to everyone.
+
 Clearing the cache is important, since it contains items saved by the old version.
 
 Then check that you can log in, edit and save an item, see images on the site and send a contact form.

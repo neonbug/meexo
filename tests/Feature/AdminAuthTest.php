@@ -110,6 +110,17 @@ class AdminAuthTest extends TestCase {
 		return json_decode(ob_get_clean());
 	}
 
+	// KCFinder only works if this route returns the expected response
+	public function testFileBrowserRequiresLogin()
+	{
+		$headers = [ 'X-Requested-With' => 'XMLHttpRequest' ];
+		$this->get('/admin/file-browser', $headers)->assertStatus(401);
+		$this->login();
+		$this->assertSame('file-browser-allowed', $this->get('/admin/file-browser', $headers)->assertStatus(200)->getContent());
+		$this->get('/en/admin/logout');
+		$this->get('/admin/file-browser', $headers)->assertStatus(401);
+	}
+
 	public function testEncryptedSession()
 	{
 		config([ 'session.encrypt' => true, 'session.driver' => 'file' ]);
