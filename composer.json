@@ -5,32 +5,30 @@
 	"license": "MIT",
 	"type": "project",
 	"require": {
-		"bkwld/croppa": "^4.9.0",
-		"fideloper/proxy": "^4.2",
+		"php": "^7.3|^8.0",
+		"bkwld/croppa": "^4.11",
+		"fideloper/proxy": "^4.4",
 		"flowjs/flow-php-server": "^1.0.3",
-		"fruitcake/laravel-cors": "^1.0",
-		"guzzlehttp/guzzle": "^6.3",
-		"laravel/framework": "^7.0",
-		"laravel/tinker": "^2.0",
+		"fruitcake/laravel-cors": "^2.0",
+		"guzzlehttp/guzzle": "^7.0.1",
+		"laravel/framework": "^8.75",
+		"laravel/tinker": "^2.5",
 		"google/apiclient": "^1.1", 
-		"neonbug/meexo-common": "^1.0.1", 
-		"neonbug/meexo-translation": "^1.0", 
-		"neonbug/meexo-user": "^1.0"
+		"neonbug/meexo-common": "^2.0", 
+		"neonbug/meexo-translation": "^2.0", 
+		"neonbug/meexo-user": "^2.0"
 	},
 	"require-dev": {
-		"fzaninotto/faker": "^1.9.1",
-		"facade/ignition": "^2.0",
-		"mockery/mockery": "^1.3.1",
-		"phpunit/phpunit": "^8.5",
-		"nunomaduro/collision": "^4.1"
+		"fakerphp/faker": "^1.9.1",
+		"facade/ignition": "^2.5",
+		"mockery/mockery": "^1.4.4",
+		"phpunit/phpunit": "^9.5.10",
+		"nunomaduro/collision": "^5.10"
 	},
 	"autoload": {
-		"classmap": [
-			"database/seeds",
-			"database/factories"
-		],
 		"psr-4": {
-			"App\\": "app/"
+			"App\\": "app/",
+			"Database\\Seeders\\": "database/seeders/"
 		},
 		"files": [
 			"app/helpers.php"

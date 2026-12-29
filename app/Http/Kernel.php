@@ -11,7 +11,7 @@ class Kernel extends HttpKernel {
 	 */
 	protected $middleware = [
 		\App\Http\Middleware\TrustProxies::class,
-		\App\Http\Middleware\CheckForMaintenanceMode::class,
+		\App\Http\Middleware\PreventRequestsDuringMaintenance::class,
 		\Illuminate\Cookie\Middleware\EncryptCookies::class,
 		\Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
 		\Illuminate\Session\Middleware\StartSession::class,

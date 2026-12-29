@@ -48,6 +48,8 @@ class RouteServiceProvider extends ServiceProvider
 	{
 		// replace route collection, to prevent Laravel removing duplicate routes (albeit with different names)
 		Route::setRoutes(new \App\Http\RouteCollection());
+		
+		parent::register();
 	}
 
 	/**
