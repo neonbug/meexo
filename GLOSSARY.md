@@ -24,6 +24,10 @@ _Avoid_: Local package, custom module
 The page in the admin area that lists all items of one package.
 _Avoid_: List view
 
+**Export**:
+A spreadsheet file with all items of one admin list, in all languages of the site.
+_Avoid_: Download, report
+
 **Manual order**:
 The order of items that an editor sets by dragging them.
 _Avoid_: Ordering

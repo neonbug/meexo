@@ -56,6 +56,47 @@
 
 * **Issue `composer update` command in your terminal to install newly added packages.**
 
+### 4.1. Export to Excel (optional)
+
+To show an "Export to Excel" button on admin lists, install PhpSpreadsheet:
+
+```
+composer require phpoffice/phpspreadsheet
+```
+
+It needs the zip and XML PHP extensions. Without it, the button isn't shown.
+
+The file contains all items, regardless of filters. It has the same columns as the list, and a separate column for each language of the site. To change that for a package, edit its config:
+
+```
+'list' => [
+	'fields' => [ ... ],
+
+	// other columns, in the same format as in list; their titles are taken from the list or from the add form
+	'export' => [ 'fields' => [
+		'title'    => [ 'type' => 'text' ],
+		'contents' => [ 'type' => 'rich_text' ] // removes HTML
+	] ]
+
+	// or hide the button
+	'export' => false
+]
+```
+
+* Custom field types are exported as text from their views, only in the list's language.
+
+* Passwords are never exported.
+
+* Packages that don't use the common list, i.e. Menu and Translation, don't have the button.
+
+* If the site has its own `resources/views/vendor/common_admin/list.blade.php`, add the button to it:
+
+	```
+	@if (($export_url ?? null) !== null)
+		<a href="{{ $export_url }}" class="ui large label grey">{{ trans('common::admin.list.export-action') }}</a>
+	@endif
+	```
+
 ## 5. Copy package files to proper locations and initialize database
 
 Issue these commands in your terminal:
