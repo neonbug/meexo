@@ -14,7 +14,7 @@ if (isSet(View::getSections()['title']))
 
 if (sizeof($titles) == 0)
 {
-	$page_title = trans('site::frontend.main.title') . ' - ' . trans('site::frontend.header.title');
+	$page_title = trans('site::frontend.main.title');
 }
 else
 {
@@ -66,7 +66,9 @@ else
 	<script src="https://code.jquery.com/jquery-1.12.1.min.js"></script>
 	
 	<script src="https://www.google.com/recaptcha/api.js"></script>
-	<script src="{{ cached_asset('vendor/contact_form/assets/js/partial.js') }}"></script>
+	@if (file_exists(public_path('vendor/contact_form/js/partial.js')))
+	<script src="{{ cached_asset('vendor/contact_form/js/partial.js') }}"></script>
+	@endif
 	<script type="text/javascript">
 	$(function() {
 		{{-- ContactForm.init({

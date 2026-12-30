@@ -1,0 +1,29 @@
+# Meexo
+
+Meexo is a CMS for building websites. These are the terms we use for its parts and for the websites built with it.
+
+## Language
+
+**Meexo template**:
+The project that every new site starts from.
+_Avoid_: Host, skeleton, base project
+
+**Site**:
+One deployed project created from the Meexo template. After it's created, it's independent of the template.
+_Avoid_: App, instance, installation
+
+**Neonbug package**:
+A reusable feature, such as news or galleries, that is released on its own and shared by many sites.
+_Avoid_: Plugin, module
+
+**App package**:
+A feature that belongs to a single site and is never shared with others.
+_Avoid_: Local package, custom module
+
+**Admin list**:
+The page in the admin area that lists all items of one package.
+_Avoid_: List view
+
+**Manual order**:
+The order of items that an editor sets by dragging them.
+_Avoid_: Ordering

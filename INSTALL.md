@@ -2,11 +2,12 @@
 
 ## 1. Requirements ##
 
-* PHP >= 7.2.5
+* PHP >= 8.3
 * OpenSSL PHP Extension
 * Mbstring PHP Extension
 * Tokenizer PHP Extension
 * Intl PHP extension
+* GD PHP extension
 
 ## 2. Download ##
 
@@ -49,9 +50,9 @@
 
 ## 4. Add packages
 
-* Open `config/app.php` file and add packages to `$package_providers` array. E.g. for News package add `'Neonbug\News\Providers\ServiceProvider'`.
+* Open `bootstrap/providers.php` file and add packages to `$package_providers` array. E.g. for News package add `Neonbug\News\Providers\ServiceProvider::class`.
 
-* Add packages to `composer.json` file (e.g. for News package add `"neonbug/meexo-news": "^1.0"` to `require`). See `https://packagist.org/packages/neonbug/` for a list of all Neonbug packages. 
+* Add packages to `composer.json` file (e.g. for News package add `"neonbug/meexo-news": "^2.0"` to `require`). See `https://packagist.org/packages/neonbug/` for a list of all Neonbug packages. 
 
 * **Issue `composer update` command in your terminal to install newly added packages.**
 
@@ -88,23 +89,53 @@ return [
 php artisan migrate
 ```
 
+**Save the password that is shown at the end.** It belongs to the default user `admin`, it's different for each site and won't be shown again.
+
 ## 6. Writable directories
 
 //TODO: write this section
+
+### 6.1. Disable scripts in uploads directory
+
+The server must never run scripts from `public/uploads`. On Apache, the file manager takes care of this by creating a `.htaccess` file there. **Nginx ignores that file**, so add this to the site's `server` block, above the location that runs PHP:
+
+```
+location ~* ^/uploads/.*\.(php[0-9]*|phps|pht|phtml?|phar)(\.|/|$) {
+	deny all;
+}
+```
 
 ## 7. Test
 
 Migration created a default user, named Administrator. You can use it to log into the admin area.
 
-Visit `http://yoursite/admin` and enter `admin` as username and `admin` again as password. Click Login.
+Visit `http://yoursite/admin`, enter `admin` as username and the password that `php artisan migrate` showed in step 5.1. Click Login.
 
-**After logging in, change your password!**
+If you don't have the password anymore, set a new one:
+
+```
+php artisan tinker --execute="DB::table('user')->where('username', 'admin')->update(['password' => bcrypt('your-new-password')]);"
+```
+
+After five failed logins, you have to wait for up to a minute before trying again.
 
 ## 8. Start coding
 
 You can start by customizing the News package views. Since you can not modify any files in `vendor/neonbug` directory, `migrate` command copies those files into your app.
 
 E.g. you can find News views in `resources/views/vendor/news/` directory.
+
+### 8.1. Running tests
+
+The template comes with smoke tests for the site and installed Neonbug packages. They need a separate database, since **they delete everything in it on each run**. By default it's a PostgreSQL database named `meexo_test`. Host, port, username and password are read from the `.env` file.
+
+To run the tests, issue this command in your terminal:
+
+```
+vendor/bin/phpunit
+```
+
+To use another database, change `DB_DATABASE` in `phpunit.xml` file. **Never set it to a database you want to keep.**
 
 ## 9. Extending Meexo packages
 

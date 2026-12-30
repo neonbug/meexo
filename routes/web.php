@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -72,11 +73,11 @@ App::singleton('LanguageRepository', '\Neonbug\Common\Repositories\LanguageRepos
 //frontend
 Route::group(['middleware' => ['online']], function() use ($locale)
 {
-    Route::get('/', [ 'as' => 'home', 'uses' => 'HomeController@index' ]); //special route without locale prefix
-    Route::get('/' . $locale, [ 'as' => 'current-home', 'uses' => 'HomeController@index' ]);
+    Route::get('/', [ HomeController::class, 'index' ])->name('home'); //special route without locale prefix
+    Route::get('/' . $locale, [ HomeController::class, 'index' ])->name('current-home');
     
     Route::group(['prefix' => $locale], function()
     {
-        Route::get('/', 'HomeController@index');
+        Route::get('/', [ HomeController::class, 'index' ]);
     });
 });
