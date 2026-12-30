@@ -13,9 +13,4 @@ return [
 	Neonbug\Common\Providers\ServiceProvider::class,
 	Neonbug\Translation\Providers\ServiceProvider::class,
 	Neonbug\User\Providers\ServiceProvider::class,
-	Neonbug\News\Providers\ServiceProvider::class,
-	Neonbug\Text\Providers\ServiceProvider::class,
-	Neonbug\Gallery\Providers\ServiceProvider::class,
-	Neonbug\Menu\Providers\ServiceProvider::class,
-	Neonbug\ContactForm\Providers\ServiceProvider::class,
 ];
