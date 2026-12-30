@@ -108,6 +108,13 @@ abstract class TestCase extends \Illuminate\Foundation\Testing\TestCase {
 				$providers[] = 'Neonbug\\' . self::PACKAGES[$package] . '\Providers\ServiceProvider';
 			}
 
+			// test database only has English, but sites can use other languages
+			foreach ([ '', 'admin_' ] as $prefix)
+			{
+				$config->set('app.' . $prefix . 'available_locales', [ 'en' ]);
+				$config->set('app.' . $prefix . 'default_locale', 'en');
+			}
+
 			if ($with_packages) $config->set('app.providers', array_values(array_unique($providers)));
 
 			$config->set('filesystems.disks.uploads.root', self::$public_dir . '/uploads');
