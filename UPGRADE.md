@@ -202,3 +202,103 @@ URLs of news can contain year and month from `published_from_date`, e.g. `/en/ne
 * Old URLs aren't redirected, so they return 404. The same happens if you later change the year or month of an item.
 
 * Slugs only have to be unique within a month. If you turn the option off later, make them unique first. Otherwise only one of the items with the same slug is accessible.
+
+## 11. Versions of content
+
+News, Text and Contact form packages can keep all versions of each item. Editors can then save drafts, open old versions and choose which version is live.
+
+**Tables of these packages get new columns even if you don't turn versions on**, so run the commands from section 8 on every site. Until you do, pages with news, texts and contact forms don't work.
+
+### Changes in tables
+
+Each version is a row in item's table (`news`, `text` or `contact_form`), and its texts are in `resource` under ID of that row. `resource` itself hasn't changed. New columns are:
+
+| Column | Meaning |
+|---|---|
+| `version` | number of the version, starting with 1 for each item |
+| `is_live` | whether visitors see this version; only one row of each item can have it set |
+| `is_draft` | whether this version was saved as a draft and hasn't been live since |
+| `id_item` | ID of the item that an old version or a draft belongs to; empty for the main row |
+| `version_id_user` | who saved this version; empty for items saved before versions were turned on |
+
+The main row keeps item's ID and always contains the live version. If an item hasn't been live yet, its main row contains the newest draft and `is_live` is false.
+
+### Changing site's queries
+
+Without these changes, visitors could see drafts and old versions.
+
+* **Queries with models don't have to be changed.** `News`, `Text` and `ContactForm` only return live versions, e.g. `News::find($id)` or `News::where('published', true)->get()`. To get other rows as well, use:
+
+	```
+	News::mainRows()->get();     // one row for each item, including those that haven't been live yet
+	News::withVersions()->get(); // all versions of all items
+	```
+
+* **Queries without models need a condition:**
+
+	```
+	DB::table('news')->where('is_live', true)->get();
+	```
+
+* **Queries that read `resource` for a whole table need a join**, since it also contains texts of old versions and drafts:
+
+	```
+	DB::table('resource')
+		->join('news', 'news.id_news', '=', 'resource.id_row')
+		->where('resource.table_name', 'news')
+		->where('news.is_live', true)
+		->where('resource.column_name', 'title')
+		->get();
+	```
+
+	Queries for one item (`->where('id_row', $item->id_news)`) and methods of `ResourceRepository` work without changes.
+
+* If the site has its own model that doesn't extend the one from the package, add `VersionTrait` to it, as described below for app packages.
+
+* If the site has its own repository for one of these packages, use `mainRows()` in `getForAdminList()`, e.g. `News::mainRows()->get()` instead of `News::all()`. Otherwise drafts of new items aren't on the admin list.
+
+* If the site has its own controller with a `preview` method, replace `$model::findOrFail($id_item)` in it with `App::make('\Neonbug\Common\Repositories\VersionRepository')->findForPreview($model, $id_item)`.
+
+### Turning versions on
+
+Add `'versioning' => true` to the package's config, e.g. `config/neonbug/news.php`. Existing content becomes version 1. If the site has its own `resources/views/vendor/common_admin/add.blade.php`, copy the parts with `$versions` and `$supports_versions` from the package.
+
+* An item can't go live if another live item already uses its URL. In that case, it's saved as a draft. Drafts and old versions don't take up URLs.
+
+* If you turn versions off later, saving overwrites the live version again. Old versions stay in the database.
+
+* All versions are kept until the item is deleted.
+
+### App packages
+
+To support versions in an app package, e.g. one with `team` table and `Team` model:
+
+* Add columns in a new migration:
+
+	```
+	public function up()
+	{
+		App::make('\Neonbug\Common\Helpers\MigrationHelper')->addVersionColumns('team');
+	}
+
+	public function down()
+	{
+		App::make('\Neonbug\Common\Helpers\MigrationHelper')->removeVersionColumns('team', 'id_team');
+	}
+	```
+
+* Change the model:
+
+	```
+	class Team extends \Neonbug\Common\Models\BaseModel implements \Neonbug\Common\Traits\VersionTraitInterface {
+
+		use \Neonbug\Common\Traits\VersionTrait;
+
+	}
+	```
+
+* In the service provider, call `$this->registerVersions(config('neonbug.team.model'));` in `register()`, and `$this->setVersionRoutes($router);` in the admin group that contains `check-slug`.
+
+* Change queries, repository and `preview` method as described above, and add `'versioning' => true` to the package's config.
+
+Packages with gallery images can't have versions yet, because removed images are deleted from disk. The same goes for packages that save data to other tables, since only item's row and its texts are kept for each version.
