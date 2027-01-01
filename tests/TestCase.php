@@ -30,6 +30,7 @@ abstract class TestCase extends \Illuminate\Foundation\Testing\TestCase {
 	private static $migrated = false;
 	protected static $default_password_hash = null;
 	private static $public_dir = null;
+	protected static $package_config = []; // [ 'news' => [ 'option' => value ] ], used on next reboot
 
 	public function createApplication()
 	{
@@ -53,6 +54,7 @@ abstract class TestCase extends \Illuminate\Foundation\Testing\TestCase {
 	protected function tearDown(): void
 	{
 		if ($this->app) $this->deleteContent();
+		self::$package_config = [];
 		parent::tearDown();
 	}
 
@@ -104,7 +106,8 @@ abstract class TestCase extends \Illuminate\Foundation\Testing\TestCase {
 			foreach (self::installedPackages() as $package)
 			{
 				// use default package configs, because they're only published in actual sites
-				$config->set('neonbug.' . $package, require self::packageDir($package) . '/config/' . $package . '.php');
+				$config->set('neonbug.' . $package, (self::$package_config[$package] ?? []) +
+					require self::packageDir($package) . '/config/' . $package . '.php');
 				$providers[] = 'Neonbug\\' . self::PACKAGES[$package] . '\Providers\ServiceProvider';
 			}
 
