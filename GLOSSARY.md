@@ -32,6 +32,18 @@ _Avoid_: Download, report
 The part of an item's address that an editor chooses, usually based on its title. An item has its own slug in each language. Anything before it in the address, such as the language or date, isn't part of the slug.
 _Avoid_: Url, path
 
+**Version**:
+The complete content of an item as it was saved at one point: all languages, along with fields that languages share. Versions are numbered for each item separately and never change.
+_Avoid_: Revision, history entry
+
+**Live version**:
+The version of an item that the public website uses. An item has one at most. Whether visitors can see the item also depends on its other settings, such as whether it's published.
+_Avoid_: Published version, active version, current version
+
+**Draft**:
+A version that was saved without making it live, and hasn't been live since.
+_Avoid_: Unpublished version
+
 **Content link**:
 A link to an item's page on the public website, in one language. An item has one for each language in which its slug is set.
 _Avoid_: Public link, link
