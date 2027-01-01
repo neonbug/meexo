@@ -192,3 +192,13 @@ Do this only after the site already works on version 2.
 * Keep `app/Http/Controllers/Controller.php` as it is. Packages use it, and Laravel's new version is missing methods that they need.
 
 * Delete the files that you've moved, and `config/compile.php`. Then run `composer dump-autoload` and `php artisan optimize:clear`.
+
+## 10. Year and month in URLs of news (optional)
+
+URLs of news can contain year and month from `published_from_date`, e.g. `/en/news/2027/1/my-title` instead of `/en/news/my-title`. To turn this on, add `'slug_year_month' => true` to `config/neonbug/news.php`. Before you do:
+
+* In the site's views, replace `route('news::slug::' . $item->slug)` with `route('news::slug::item-' . $item->id_news)`. Several items can now have the same slug, so the old names cause an error. The new ones work with the option on or off. Start with `resources/views/vendor/news/index.blade.php`.
+
+* Old URLs aren't redirected, so they return 404. The same happens if you later change the year or month of an item.
+
+* Slugs only have to be unique within a month. If you turn the option off later, make them unique first. Otherwise only one of the items with the same slug is accessible.

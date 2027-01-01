@@ -28,6 +28,10 @@ _Avoid_: List view
 A spreadsheet file with all items of one admin list, in all languages of the site.
 _Avoid_: Download, report
 
+**Slug**:
+The part of an item's address that an editor chooses, usually based on its title. An item has its own slug in each language. Anything before it in the address, such as the language or date, isn't part of the slug.
+_Avoid_: Url, path
+
 **Content link**:
 A link to an item's page on the public website, in one language. An item has one for each language in which its slug is set.
 _Avoid_: Public link, link
