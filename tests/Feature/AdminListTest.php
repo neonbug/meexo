@@ -10,6 +10,11 @@ class AdminListTest extends TestCase {
 	protected function tearDown(): void
 	{
 		if ($this->view_dir !== null) (new \Illuminate\Filesystem\Filesystem())->deleteDirectory($this->view_dir);
+		if ($this->app)
+		{
+			DB::table('resource')->delete(); // uses languages
+			DB::table('language')->where('locale', 'sl')->delete();
+		}
 		parent::tearDown();
 	}
 
@@ -105,7 +110,7 @@ class AdminListTest extends TestCase {
 		$row = $this->getRow($this->getListTable('text'), $id);
 		$this->assertSame('', $row['title']);
 		$this->assertSame('', $row['updated_at']);
-		$this->assertSame('', end($row)); // content link
+		$this->assertSame([ 'en' => '' ], $row['link']);
 	}
 
 	public function testEmptyList()
@@ -138,7 +143,132 @@ class AdminListTest extends TestCase {
 		$this->get('/en/admin/news/list')->assertStatus(200)->assertSee('news:  Title', false);
 	}
 
+	public function testContentLinksInAllLanguages()
+	{
+		$this->requirePackage('text');
+		$id_sl = $this->addSlovenian();
+		$both_id = $this->addText([ 'slug' => 'about' ]);
+		$this->addTexts('text', $both_id, [ 'slug' => 'o-nas' ], $id_sl);
+		$en_id = $this->addText([ 'slug' => 'english' ]);
+		$sl_id = $this->addText([ 'title' => 'Untranslated' ]);
+		$this->addTexts('text', $sl_id, [ 'slug' => 'english' ], $id_sl); // the same slug as another item in English
+		$none_id = $this->addText([ 'slug' => '' ]);
+		$this->rebootApplication();
+
+		$table = $this->getListTable('text');
+		$links = $this->getRow($table, $both_id)['link'];
+		$this->assertSame([ 'en', 'sl' ], array_keys($links));
+		$this->assertMatchesRegularExpression('~/en/.*about$~', $links['en']);
+		$this->assertMatchesRegularExpression('~/sl/.*o-nas$~', $links['sl']);
+		foreach ($links as $url) $this->get($url)->assertStatus(200);
+
+		$links = $this->getRow($table, $en_id)['link'];
+		$this->assertMatchesRegularExpression('~/en/.*english$~', $links['en']);
+		$this->assertSame('', $links['sl']);
+
+		$links = $this->getRow($table, $sl_id)['link'];
+		$this->assertSame('', $links['en']);
+		$this->assertMatchesRegularExpression('~/sl/.*english$~', $links['sl']);
+
+		$this->assertSame([ 'en' => '', 'sl' => '' ], $this->getRow($table, $none_id)['link']);
+	}
+
+	public function testContentLinksAreInTheSameOrderAsTabs()
+	{
+		$this->requirePackage('text');
+		$this->addSlovenian();
+		$id = $this->addText([ 'slug' => 'about' ]);
+		$this->rebootApplication();
+
+		$links = $this->getRow($this->getListTable('text'), $id)['link'];
+		$html  = $this->get('/en/admin/text/add')->assertStatus(200)->getContent();
+		preg_match_all('/ item" data-tab="(en|sl)"/', $html, $matches);
+		$this->assertSame($matches[1], array_keys($links));
+	}
+
+	public function testContentLinksDontNeedQueriesForEachItem()
+	{
+		$this->requirePackage('text');
+		$id_sl  = $this->addSlovenian();
+		$counts = [];
+		foreach ([ 1, 10 ] as $count)
+		{
+			for ($i=0; $i<$count; $i++)
+			{
+				$id = $this->addText([ 'slug' => 'en-' . $count . '-' . $i ]);
+				$this->addTexts('text', $id, [ 'slug' => 'sl-' . $count . '-' . $i ], $id_sl);
+			}
+			$this->rebootApplication();
+			$this->login();
+
+			DB::enableQueryLog();
+			$this->get('/en/admin/text/list')->assertStatus(200);
+			$counts[] = sizeof(DB::getQueryLog());
+		}
+		$this->assertSame($counts[0], $counts[1]);
+	}
+
+	// sites with their own list view draw content links with a view from the package
+	public function testContentLinkView()
+	{
+		$this->requirePackage('text');
+		$view = '@foreach ($items as $item) [@include(\'common_admin::list_fields.content-link\')] @endforeach';
+
+		$id = $this->addText([ 'slug' => 'about' ]);
+		$this->rebootApplication();
+		$this->addView('list.blade.php', $view);
+		$this->assertMatchesRegularExpression('~^\[<a href="[^"]+/about">link</a>\]$~', $this->getListText());
+
+		$this->addText([]);
+		$this->assertStringContainsString('[<span>/</span>]', $this->getListText());
+
+		$this->addSlovenian();
+		$this->rebootApplication();
+		$this->app['view']->prependNamespace('common_admin', $this->view_dir);
+		$text = $this->getListText();
+		$this->assertMatchesRegularExpression(
+			'~\[<span class="content-links"><a href="[^"]+/about">en</a><span>sl</span></span>\]~', $text);
+		$this->assertStringContainsString('[<span class="content-links"><span>en</span><span>sl</span></span>]', $text);
+	}
+
+	public function testExportSortedByContentLink()
+	{
+		$this->requirePackage('text');
+		if (!class_exists('PhpOffice\PhpSpreadsheet\Spreadsheet')) $this->markTestSkipped('PhpSpreadsheet is not installed.');
+		$this->addText([ 'slug' => 'b' ]);
+		$this->addText([ 'slug' => 'a' ]);
+		$this->rebootApplication();
+		config([ 'neonbug.text.list.default_sort' => [ 'link' => 'asc' ] ]);
+
+		$this->login();
+		$response = $this->get('/en/admin/text/list?export=xlsx')->assertStatus(200);
+		$path = $response->baseResponse->getFile()->getPathname();
+		$rows = \PhpOffice\PhpSpreadsheet\IOFactory::load($path)->getActiveSheet()->toArray(null, false, false);
+		unlink($path);
+		$this->assertSame([ 'a', 'b' ], [ $rows[1][2], $rows[2][2] ]);
+	}
+
 	//== helpers ==
+
+	private function addSlovenian()
+	{
+		return DB::table('language')->insertGetId([ 'locale' => 'sl', 'name' => 'Slovenščina' ], 'id_language');
+	}
+
+	private function addText(array $texts)
+	{
+		$id = DB::table('text')->insertGetId([], 'id_text');
+		$this->addTexts('text', $id, $texts);
+		return $id;
+	}
+
+	// returns contents of a custom list view without whitespace between tags
+	private function getListText()
+	{
+		$this->login();
+		$html = $this->get('/en/admin/text/list')->assertStatus(200)->getContent();
+		return trim(preg_replace('/\s*([<>\[\]])\s*/', '$1', $html));
+	}
 
 	private function addNews($title, array $values = [])
 	{
@@ -148,11 +278,11 @@ class AdminListTest extends TestCase {
 		return $id;
 	}
 
-	private function addTexts($package, $id, array $texts)
+	private function addTexts($package, $id, array $texts, $id_language = 1)
 	{
 		foreach ($texts as $column=>$value)
 		{
-			DB::table('resource')->insert([ 'id_language' => 1, 'table_name' => $package, 'column_name' => $column,
+			DB::table('resource')->insert([ 'id_language' => $id_language, 'table_name' => $package, 'column_name' => $column,
 				'value' => $value, 'id_row' => $id ]);
 		}
 	}
