@@ -124,6 +124,8 @@ Admin lists can now be filtered, sorted and split into pages. Existing packages 
 
 * Lists with manual order (e.g. galleries) show all items in their saved order. Items can only be dragged while the list isn't sorted, filtered or split into pages.
 
+* On sites with several languages, the `content-link` field type shows a link for each language. Languages in which the item doesn't have a slug are greyed out.
+
 * Custom field types still work, but they're slower than built-in ones, because a view is rendered for each item. The same goes for built-in field types that you've changed in `resources/views/vendor/common_admin/list_fields`. Their scripts have to handle rows being redrawn: use delegated events, or listen to `list:draw` on `.items-table`.
 
 * If the site has its own `resources/views/vendor/common_admin/list.blade.php`, it keeps the old list. Delete that file to get the new one.

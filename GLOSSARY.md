@@ -28,6 +28,10 @@ _Avoid_: List view
 A spreadsheet file with all items of one admin list, in all languages of the site.
 _Avoid_: Download, report
 
+**Content link**:
+A link to an item's page on the public website, in one language. An item has one for each language in which its slug is set.
+_Avoid_: Public link, link
+
 **Manual order**:
 The order of items that an editor sets by dragging them.
 _Avoid_: Ordering
